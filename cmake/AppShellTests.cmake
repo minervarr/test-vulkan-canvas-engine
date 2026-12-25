@@ -1,6 +1,6 @@
 # The four+one CPU-only app_shell tests (were app_shell/CMakeLists.txt). Included by the top-level
 # CMakeLists.txt and by tools/app_shell_dev/CMakeLists.txt. Needs APP_SHELL_DIR (the engine's app_shell/)
-# and VK_CANVAS_DIR (the engine repository, src_VkCanvasLbLaw).
+# and VK_CANVAS_DIR (the engine repository, src-vulkan-canvas-engine).
 #
 # Debug-only, plain assert(), no framework — the convention this whole family of
 # repositories uses. They COMPILE the sources rather than linking app_shell, so

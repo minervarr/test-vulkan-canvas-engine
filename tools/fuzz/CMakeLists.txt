@@ -1,6 +1,6 @@
 # libFuzzer harnesses for the pure parsers. Opt-in:
 #
-#   cmake -S test_VkCanvasLbLaw -B <dir> -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+#   cmake -S test-vulkan-canvas-engine -B <dir> -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
 #         -DVCE_DEV_BUILD_FUZZ=ON -DCMAKE_BUILD_TYPE=Debug
 #   cmake --build <dir> --target utf8_fuzz text_buffer_fuzz html_strip_fuzz utf16_fuzz
 #   <dir>/fuzz/utf8_fuzz -max_total_time=30

@@ -3,10 +3,10 @@
 """Keep the test catalogue of the manual in step with the registered tests.
 
 Usage: python3 -I tools/check_test_catalog.py [catalogue.tex]
-(default catalogue: the sibling doc_VkCanvasLbLaw/manual/chapters/appendix-test-catalogue.tex)
+(default catalogue: the sibling doc-vulkan-canvas-engine/manual/chapters/appendix-test-catalogue.tex)
 
 Collects every ctest test name registered by the CMakeLists.txt files of this
-repository (test_VkCanvasLbLaw) (build directories and third_party are skipped) and compares it with
+repository (test-vulkan-canvas-engine) (build directories and third_party are skipped) and compares it with
 the names the appendix lists. A name counts as listed when it starts a table row
 of the catalogue as \\texttt{name} or \\cd{name}, with the underscores written
 plain or as \\_ . The script fails (exit 1) when a registered test is missing
@@ -19,7 +19,7 @@ Registrations understood (the forms this tree uses):
     with the lists built by set(LIST ...) and list(APPEND LIST ...)
 
 The font engine tests (vfe_*) are not registered here any more: they belong to the sibling
-test_VulkanFontEngine (VFE_TEST_DIR, default ../test_VulkanFontEngine). When that checkout is present
+test-vulkan-font-engine (VFE_TEST_DIR, default ../test-vulkan-font-engine). When that checkout is present
 its CMakeLists.txt is read and every vfe_* name the catalogue lists must be registered there (the
 reverse is not required: that repository has its own catalogue); when it is absent the vfe_* names
 of the catalogue are accepted without being checked, and the script says so.
@@ -31,7 +31,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_CATALOGUE = os.path.join(os.path.dirname(ROOT), "doc_VkCanvasLbLaw", "manual", "chapters", "appendix-test-catalogue.tex")
+DEFAULT_CATALOGUE = os.path.join(os.path.dirname(ROOT), "doc-vulkan-canvas-engine", "manual", "chapters", "appendix-test-catalogue.tex")
 SKIP_DIRS = {"third_party", ".git", ".cxx", "node_modules", "__pycache__"}
 
 
@@ -109,7 +109,7 @@ def registered(root):
 
 
 def font_engine_tests():
-    engine = os.environ.get("VFE_TEST_DIR") or os.path.join(os.path.dirname(ROOT), "test_VulkanFontEngine")
+    engine = os.environ.get("VFE_TEST_DIR") or os.path.join(os.path.dirname(ROOT), "test-vulkan-font-engine")
     path = os.path.join(engine, "CMakeLists.txt")
     if not os.path.isfile(path):
         return None
@@ -138,11 +138,11 @@ def main(argv):
     note = ""
     listed = catalogued(path)
     if engine is None:
-        note = "note: test_VulkanFontEngine checkout not found; vfe_* names are not verified"
+        note = "note: test-vulkan-font-engine checkout not found; vfe_* names are not verified"
         listed = {n for n in listed if not n.startswith("vfe_")}
         reg = {n for n in reg if not n.startswith("vfe_")}
     else:
-        # vfe_* names are registered by test_VulkanFontEngine (all of its tests need not be listed here).
+        # vfe_* names are registered by test-vulkan-font-engine (all of its tests need not be listed here).
         reg |= {n for n in engine if n in listed}
     missing = sorted(reg - listed)
     extra = sorted(listed - reg)

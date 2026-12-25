@@ -12,8 +12,8 @@ mistakes that erode auditability fastest:
   * a core file including a platform SDK or an unported prototype;
   * a .cc file under core/ that no module target compiles, or a stale entry.
 
-Split layout: this script lives in test_VkCanvasLbLaw/tools; the engine is the sibling
-src_VkCanvasLbLaw (argument 1, else $VK_CANVAS_DIR, else ../src_VkCanvasLbLaw). The test sources
+Split layout: this script lives in test-vulkan-canvas-engine/tools; the engine is the sibling
+src-vulkan-canvas-engine (argument 1, else $VK_CANVAS_DIR, else ../src-vulkan-canvas-engine). The test sources
 (tests/core, tests/ui, tests/app_shell, tools/*) belong to the same layers as before.
 Exit status is non-zero on the first failing category, with every finding
 printed.
@@ -26,9 +26,9 @@ import re
 import sys
 from pathlib import Path
 
-TESTS = Path(__file__).resolve().parents[1]          # test_VkCanvasLbLaw
+TESTS = Path(__file__).resolve().parents[1]          # test-vulkan-canvas-engine
 ROOT = Path((sys.argv[1] if len(sys.argv) > 1 else None) or os.environ.get("VK_CANVAS_DIR")
-            or TESTS.parent / "src_VkCanvasLbLaw").resolve()   # src_VkCanvasLbLaw
+            or TESTS.parent / "src-vulkan-canvas-engine").resolve()   # src-vulkan-canvas-engine
 # test directory -> layer (they were core/tests, ui/tests, app_shell/tests, app_shell/dev, dev/)
 TEST_LAYER_DIRS = (("tests/core", "core_tests"), ("tests/ui", "ui_tests"),
                    ("tests/app_shell", "app_shell_tests"),
@@ -145,7 +145,7 @@ FONT_FREE_LAYERS = {"geom", "color", "paint", "base", "input", "layout", "draw",
 # next to this repository. Absent => the font-header rule below is skipped, as
 # for a shapes-only (VCE_WITH_TEXT=OFF) tree.
 FONT_ENGINE_DIR = Path(os.environ.get("FONT_ENGINE_DIR")
-                       or ROOT.parent / "src_VulkanFontEngine").resolve()
+                       or ROOT.parent / "src-vulkan-font-engine").resolve()
 FONT_ENGINE_CORE = FONT_ENGINE_DIR / "core"
 
 # THE TARGET GRAPH. Every CMake target of the libraries and hosts, and the
