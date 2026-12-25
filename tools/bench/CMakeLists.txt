@@ -13,8 +13,20 @@ if(VCE_WITH_TEXT)
     # A cache variable so a tree can point at any checked-in face (-DVCE_BENCH_FONT=...).
     # The fallback is the Latin Modern face shipped in the test_VulkanFontEngine assets (the old
     # platform/android font.otf was deleted in engine T16, which made this test skip).
-    set(VCE_BENCH_FONT "${VK_CANVAS_DIR}/assets/fonts/newcomputermodern/NewCM10-Regular.otf"
+    # Default: the golden face shipped in this repository (assets/fonts/newcomputermodern), then the one in the
+    # engine checkout if it has it.
+    set(_vce_golden_font "${CMAKE_SOURCE_DIR}/assets/fonts/newcomputermodern/NewCM10-Regular.otf")
+    if(NOT EXISTS "${_vce_golden_font}")
+        set(_vce_golden_font "${VK_CANVAS_DIR}/assets/fonts/newcomputermodern/NewCM10-Regular.otf")
+    endif()
+    set(VCE_BENCH_FONT "${_vce_golden_font}"
         CACHE FILEPATH "Face used by canvas_bench and the canvas_scene_hash test")
+    # The golden hashes were recorded with the canonical face (NewCM10). With any other face the glyph
+    # hashes legitimately differ, so canvas_bench --check-hash then SKIPS (77) instead of failing.
+    set(VCE_BENCH_FONT_IS_GOLDEN 0)
+    if(EXISTS "${VCE_BENCH_FONT}" AND VCE_BENCH_FONT MATCHES "NewCM10-Regular\\.otf$")
+        set(VCE_BENCH_FONT_IS_GOLDEN 1)
+    endif()
     if(NOT EXISTS "${VCE_BENCH_FONT}")
         set(VCE_BENCH_FONT "${FONT_ENGINE_TEST_DIR}/assets/fonts/latinmodern/lmroman10-regular.otf")
     endif()
@@ -26,7 +38,8 @@ if(VCE_WITH_TEXT)
     target_compile_features(canvas_bench PRIVATE cxx_std_17)
     target_compile_definitions(canvas_bench PRIVATE
         BENCH_ASSET_ROOT="${CMAKE_BINARY_DIR}/assets/"
-        BENCH_FONT="${VCE_BENCH_FONT}")
+        BENCH_FONT="${VCE_BENCH_FONT}"
+        BENCH_FONT_IS_GOLDEN=${VCE_BENCH_FONT_IS_GOLDEN})
     target_link_libraries(canvas_bench PRIVATE vk_canvas_text)
     # Optional: --x11 (an X11 window as the surface, for drivers without a headless one).
     find_package(X11 QUIET)

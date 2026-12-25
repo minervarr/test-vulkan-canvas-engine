@@ -73,6 +73,9 @@
 #ifndef BENCH_ASSET_ROOT
 #define BENCH_ASSET_ROOT ""
 #endif
+#ifndef BENCH_FONT_IS_GOLDEN
+#define BENCH_FONT_IS_GOLDEN 1
+#endif
 #ifndef BENCH_FONT
 #define BENCH_FONT ""
 #endif
@@ -373,9 +376,21 @@ int main(int argc, char** argv) {
                 f << "\n";
             }
             if (!checkHash.empty()) {
+#if !BENCH_FONT_IS_GOLDEN
+                // The stored hashes were recorded with the NewCM10 face; with another face they differ by design.
+                std::fprintf(stderr, "canvas_bench: tipografia distinta de la del golden (se usa %s, el golden es de NewCM10-Regular.otf); "
+                             "no se regenera en silencio\n", BENCH_FONT);
+                return 77;
+#endif
                 std::ifstream f(checkHash);
                 std::string ln;
+                std::string storedDevices;   // device names present in the golden file (for the SKIP message)
+                const std::string devPrefix = renderer.deviceName() + " ";
+                bool sameDevice = false;
                 while (std::getline(f, ln)) {
+                    if (ln.compare(0, devPrefix.size(), devPrefix) == 0) sameDevice = true;
+                    const size_t tab = ln.find('\t');
+                    if (tab != std::string::npos) storedDevices += (storedDevices.empty() ? "" : "; ") + ln.substr(0, tab);
                     if (ln.compare(0, key.size() + 1, key + "\t") != 0) continue;
                     std::string want;
                     for (auto& o : out) { char b[40]; std::snprintf(b, sizeof b, "%016llx ", (unsigned long long)o.second); want += b; }
@@ -383,7 +398,13 @@ int main(int argc, char** argv) {
                     std::printf("hash check (%s): %s\n", key.c_str(), ok ? "identical" : "DIFFERENT");
                     return ok ? 0 : 1;
                 }
-                std::fprintf(stderr, "canvas_bench: no stored hashes for '%s'\n", key.c_str());
+                // SKIP (77), never a silent regeneration: the golden belongs to other GPU(s) / size(s).
+                if (!sameDevice)
+                    std::fprintf(stderr, "canvas_bench: GPU distinta de la del golden: %s; no se regenera en silencio "
+                                 "(golden de: %s)\n", renderer.deviceName().c_str(), storedDevices.c_str());
+                else
+                    std::fprintf(stderr, "canvas_bench: sin hashes guardados para '%s' (mismo dispositivo, otro tamano); "
+                                 "no se regenera en silencio (golden de: %s)\n", key.c_str(), storedDevices.c_str());
                 return 77;
             }
             return 0;
