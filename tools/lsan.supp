@@ -1,0 +1,14 @@
+# LeakSanitizer suppressions for tools/audit.sh (sanitize stage).
+# ONLY pure system / driver libraries that leak at process exit through no
+# fault of this codebase. Never add vk_canvas, vulkan_font_engine or any
+# first-party frame here: a leak in our code must fail the audit.
+leak:libdbus-1.so
+# Vulkan loader: it dlopens the ICD / implicit layers (Mesa, dbus-using layers)
+# and dlcloses them, so their exit-time allocations show up as
+# <unknown module> frames rooted in libvulkan.so.1 (e.g. under
+# vkEnumerateInstanceExtensionProperties).
+leak:libvulkan.so.1
+# Proprietary NVIDIA driver: exit-time allocations in its GL/Vulkan core,
+# reached once tools/lsan_keep_dl.c keeps the ICD mapped (symbolizable).
+leak:libnvidia-
+leak:libGLX_nvidia
