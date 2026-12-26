@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# test-vulkan-canvas-engine: tests, probes, benchmarks and developer tools of vulkan_canvas_engine (vk_canvas).
-# The engine lives in a SIBLING repository (src-vulkan-canvas-engine); the documentation (manual, Lean proofs)
-# in another sibling (doc-vulkan-canvas-engine); the font engine (src-vulkan-font-engine, its test fonts in
-# test-vulkan-font-engine) and vk_compute (src-vulkan-compute-engine) are also siblings. Nothing is nested; override the
+# test_VkCanvasLbLaw: tests, probes, benchmarks and developer tools of vulkan_canvas_engine (vk_canvas).
+# The engine lives in a SIBLING repository (src_VkCanvasLbLaw); the documentation (manual, Lean proofs)
+# in another sibling (doc_VkCanvasLbLaw); the font engine (src_VulkanFontEngine, its test fonts in
+# test_VulkanFontEngine) and vk_compute (src_VkCompute) are also siblings. Nothing is nested; override the
 # paths with the cache variables below (the old names VK_CANVAS_DIR / FONT_ENGINE_DIR / VKC_DIR still work).
 #
-#   cmake -S test-vulkan-canvas-engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+#   cmake -S test_VkCanvasLbLaw -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 #   cmake --build build && ctest --test-dir build --output-on-failure
 #
 # Unit tests need no GPU. The probes and the capture tool need a Vulkan device and built shaders; they
@@ -24,25 +24,25 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(CTest)
 
 # ── Sibling repositories ─────────────────────────────────────────────────────
-set(VK_CANVAS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../src-vulkan-canvas-engine CACHE PATH
-    "Path of the engine repository (src-vulkan-canvas-engine: the directory containing core/)")
-set(VCE_DOC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../doc-vulkan-canvas-engine CACHE PATH
-    "Path of the documentation repository (doc-vulkan-canvas-engine): test catalogue and Lean proofs")
-set(VKC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../src-vulkan-compute-engine CACHE PATH
-    "vk_compute checkout (src-vulkan-compute-engine; optional: the interop test skips without it)")
-set(FONT_ENGINE_TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../test-vulkan-font-engine CACHE PATH
-    "test-vulkan-font-engine checkout (the Latin Modern test face used by the text probes)")
+set(VK_CANVAS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../src_VkCanvasLbLaw CACHE PATH
+    "Path of the engine repository (src_VkCanvasLbLaw: the directory containing core/)")
+set(VCE_DOC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../doc_VkCanvasLbLaw CACHE PATH
+    "Path of the documentation repository (doc_VkCanvasLbLaw): test catalogue and Lean proofs")
+set(VKC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../src_VkCompute CACHE PATH
+    "vk_compute checkout (src_VkCompute; optional: the interop test skips without it)")
+set(FONT_ENGINE_TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanFontEngine CACHE PATH
+    "test_VulkanFontEngine checkout (the Latin Modern test face used by the text probes)")
 get_filename_component(VK_CANVAS_DIR "${VK_CANVAS_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(VCE_DOC_DIR "${VCE_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${VK_CANVAS_DIR}/core/CMakeLists.txt")
     message(FATAL_ERROR
-        "test-vulkan-canvas-engine: the engine (src-vulkan-canvas-engine) was not found at '${VK_CANVAS_DIR}'.\n"
-        "Place src-vulkan-canvas-engine next to test-vulkan-canvas-engine, or pass -DVK_CANVAS_DIR=/path/to/src-vulkan-canvas-engine.")
+        "test_VkCanvasLbLaw: the engine (src_VkCanvasLbLaw) was not found at '${VK_CANVAS_DIR}'.\n"
+        "Place src_VkCanvasLbLaw next to test_VkCanvasLbLaw, or pass -DVK_CANVAS_DIR=/path/to/src_VkCanvasLbLaw.")
 endif()
 if(NOT EXISTS "${VCE_DOC_DIR}/manual/chapters")
-    message(WARNING "test-vulkan-canvas-engine: doc-vulkan-canvas-engine not found at '${VCE_DOC_DIR}'. "
+    message(WARNING "test_VkCanvasLbLaw: doc_VkCanvasLbLaw not found at '${VCE_DOC_DIR}'. "
                     "The meta tests canvas_catalog_check and canvas_lean_proofs will FAIL with a message. "
-                    "Pass -DVCE_DOC_DIR=/path/to/doc-vulkan-canvas-engine.")
+                    "Pass -DVCE_DOC_DIR=/path/to/doc_VkCanvasLbLaw.")
 endif()
 
 # Every ctest test must have an entry in the manual's test catalogue (doc_ manual appendix).
@@ -60,7 +60,7 @@ if(BUILD_TESTING)
     set_tests_properties(canvas_lean_proofs PROPERTIES LABELS proofs SKIP_RETURN_CODE 77)
 endif()
 
-# FONT_ENGINE_DIR (default: the sibling ../src-vulkan-font-engine) and VCE_WITH_TEXT.
+# FONT_ENGINE_DIR (default: the sibling ../src_VulkanFontEngine) and VCE_WITH_TEXT.
 # -DVCE_WITH_TEXT=OFF configures shapes only and never looks for the engine.
 include(${VK_CANVAS_DIR}/cmake/VceFontEngine.cmake)
 
@@ -231,7 +231,7 @@ if(NOT ANDROID AND CMAKE_BUILD_TYPE STREQUAL "Debug")
 
     if(VCE_WITH_TEXT)
         # Font for the text probes: the engine's canonical face when checked in,
-        # otherwise the small Latin face shipped with test-vulkan-font-engine (assets/fonts).
+        # otherwise the small Latin face shipped with test_VulkanFontEngine (assets/fonts).
         # If neither exists the probes still build and skip with exit 77.
         set(VCE_TEST_FONT_PRIMARY
             "${VK_CANVAS_DIR}/assets/fonts/newcomputermodern/NewCM10-Regular.otf"
@@ -244,9 +244,9 @@ if(NOT ANDROID AND CMAKE_BUILD_TYPE STREQUAL "Debug")
             set(VCE_TEST_FONT "${VCE_TEST_FONT_FALLBACK}")
         endif()
         if(NOT EXISTS "${VCE_TEST_FONT}")
-            message(WARNING "test-vulkan-canvas-engine: no text test face found ('${VCE_TEST_FONT}'). "
+            message(WARNING "test_VkCanvasLbLaw: no text test face found ('${VCE_TEST_FONT}'). "
                 "text_paths_test, text_edge_probe, text_r16_probe, gpu_smoke_test and canvas_scene_hash will "
-                "exit 77 (SKIPPED) without checking anything. Put test-vulkan-font-engine next to this "
+                "exit 77 (SKIPPED) without checking anything. Put test_VulkanFontEngine next to this "
                 "repository or pass -DFONT_ENGINE_TEST_DIR=<dir> / -DVCE_TEST_FONT_FALLBACK=<file.otf>.")
         endif()
 
@@ -443,7 +443,7 @@ if(TARGET vk_canvas_ui AND NOT ANDROID AND CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 
 # Optional seam test with the independent vk_compute library (ADR 0011). Always
-# configured; a stub that skips (exit 77) unless VKC_DIR names a checkout (default: ../src-vulkan-compute-engine).
+# configured; a stub that skips (exit 77) unless VKC_DIR names a checkout (default: ../src_VkCompute).
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests/vkc_interop vkc_interop)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests/gpu_resample gpu_resample)
 

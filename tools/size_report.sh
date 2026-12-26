@@ -16,7 +16,7 @@
 set -euo pipefail
 
 VK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export VK_CANVAS_DIR="${VK_CANVAS_DIR:-$VK_DIR/../src-vulkan-canvas-engine}"
+export VK_CANVAS_DIR="${VK_CANVAS_DIR:-$VK_DIR/../src_VkCanvasLbLaw}"
 SIZE_DIR="${VK_SIZE_DIR:-${TMPDIR:-/tmp}/opencode/vk-size}"
 NOGC_DIR="${VK_SIZE_NOGC_DIR:-${TMPDIR:-/tmp}/opencode/vk-size-nogc}"
 BUDGET_FILE="$VK_DIR/tools/size_budgets.txt"
@@ -30,7 +30,7 @@ configure() {
     cmake -S "$VK_DIR" -B "$dir" -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
             -DVK_CANVAS_DIR="$VK_CANVAS_DIR" \
-            -DFONT_ENGINE_DIR="${FONT_ENGINE_DIR:-$VK_DIR/../src-vulkan-font-engine}" \
+            -DFONT_ENGINE_DIR="${FONT_ENGINE_DIR:-$VK_DIR/../src_VulkanFontEngine}" \
         -DVCE_DEV_BUILD_SIZE_PROBES=ON \
         -DVCE_DEV_BUILD_SHADERS=OFF \
         -DVCE_DEV_BUILD_PLATFORM=OFF \

@@ -3,12 +3,12 @@
 # test, and only does real work when VKC_DIR points at a vk_compute checkout.
 # Without it the executable is a stub that exits 77 (skipped).
 #
-#   cmake -S test-vulkan-canvas-engine -B build -DVKC_DIR=/path/to/src-vulkan-compute-engine
+#   cmake -S test_VkCanvasLbLaw -B build -DVKC_DIR=/path/to/src_VkCompute
 #
-# VKC_DIR defaults to the sibling src-vulkan-compute-engine (the top-level CMakeLists.txt sets it).
+# VKC_DIR defaults to the sibling src_VkCompute (the top-level CMakeLists.txt sets it).
 
-set(VKC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../src-vulkan-compute-engine" CACHE PATH
-    "vk_compute checkout (src-vulkan-compute-engine; optional, the interop test skips without it)")
+set(VKC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../src_VkCompute" CACHE PATH
+    "vk_compute checkout (src_VkCompute; optional, the interop test skips without it)")
 if(EXISTS "${VKC_DIR}/cmake/vk_compute_optional.cmake")
     include("${VKC_DIR}/cmake/vk_compute_optional.cmake")
 endif()

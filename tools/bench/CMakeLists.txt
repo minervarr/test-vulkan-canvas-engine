@@ -2,16 +2,16 @@
 # "Measured improvements"). Not a test: not registered with CTest, because a
 # timing has no pass/fail on a shared machine. Build it in a Release tree:
 #
-#   cmake -S test-vulkan-canvas-engine -B /tmp/x -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/x --target canvas_bench
+#   cmake -S test_VkCanvasLbLaw -B /tmp/x -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/x --target canvas_bench
 #   /tmp/x/bench/canvas_bench [--iters N] [--res WxH] [--no-map] [--assets DIR]
 #
 # Needs the font engine (text) and the compiled shaders; exits 77 without them.
 if(VCE_WITH_TEXT)
     # The face the text probes use (core/CMakeLists.txt defines VCE_TEST_FONT only in
     # Debug test trees, and a benchmark wants Release): the canonical face when
-    # checked in, otherwise the small Latin face of test-vulkan-font-engine (FONT_ENGINE_TEST_DIR).
+    # checked in, otherwise the small Latin face of test_VulkanFontEngine (FONT_ENGINE_TEST_DIR).
     # A cache variable so a tree can point at any checked-in face (-DVCE_BENCH_FONT=...).
-    # The fallback is the Latin Modern face shipped in the test-vulkan-font-engine assets (the old
+    # The fallback is the Latin Modern face shipped in the test_VulkanFontEngine assets (the old
     # platform/android font.otf was deleted in engine T16, which made this test skip).
     # Default: the golden face shipped in this repository (assets/fonts/newcomputermodern), then the one in the
     # engine checkout if it has it.
@@ -32,7 +32,7 @@ if(VCE_WITH_TEXT)
     endif()
     if(NOT EXISTS "${VCE_BENCH_FONT}")
         message(WARNING "canvas_bench / canvas_scene_hash: no test face found ('${VCE_BENCH_FONT}'); they will exit 77 (SKIPPED). "
-            "Pass -DFONT_ENGINE_TEST_DIR=<test-vulkan-font-engine> or -DVCE_BENCH_FONT=<file.otf>.")
+            "Pass -DFONT_ENGINE_TEST_DIR=<test_VulkanFontEngine> or -DVCE_BENCH_FONT=<file.otf>.")
     endif()
     add_executable(canvas_bench canvas_bench.cc)
     target_compile_features(canvas_bench PRIVATE cxx_std_17)

@@ -14,9 +14,9 @@
 #   VK_AUDIT_SIZE=0           skip the Release per-feature size report
 set -euo pipefail
 
-# VK_DIR is this repository (test-vulkan-canvas-engine); the engine is the sibling src-vulkan-canvas-engine.
+# VK_DIR is this repository (test_VkCanvasLbLaw); the engine is the sibling src_VkCanvasLbLaw.
 VK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export VK_CANVAS_DIR="${VK_CANVAS_DIR:-$VK_DIR/../src-vulkan-canvas-engine}"
+export VK_CANVAS_DIR="${VK_CANVAS_DIR:-$VK_DIR/../src_VkCanvasLbLaw}"
 
 VK_BUILD_DIR="${VK_BUILD_DIR:-${TMPDIR:-/tmp}/opencode/vk-dev}"
 VK_VALIDATION_DIR="${VK_VALIDATION_DIR:-${VK_BUILD_DIR}-validation}"
@@ -27,7 +27,7 @@ PYTHON="${PYTHON:-python3}"
 # The font engine is its own repository: FONT_ENGINE_DIR names the checkout and
 # defaults to the sibling of this one. check_deps.py reads it from the
 # environment; every configure below gets it as a CMake variable.
-export FONT_ENGINE_DIR="${FONT_ENGINE_DIR:-$VK_DIR/../src-vulkan-font-engine}"
+export FONT_ENGINE_DIR="${FONT_ENGINE_DIR:-$VK_DIR/../src_VulkanFontEngine}"
 
 VK_AUDIT_VALIDATION="${VK_AUDIT_VALIDATION:-1}"
 VK_AUDIT_SANITIZE="${VK_AUDIT_SANITIZE:-1}"
@@ -152,7 +152,7 @@ if [ "$VK_AUDIT_FUZZ_SECONDS" != 0 ]; then
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_CXX_COMPILER=clang++ \
             -DVK_CANVAS_DIR="$VK_CANVAS_DIR" \
-            -DFONT_ENGINE_DIR="${FONT_ENGINE_DIR:-$VK_DIR/../src-vulkan-font-engine}" \
+            -DFONT_ENGINE_DIR="${FONT_ENGINE_DIR:-$VK_DIR/../src_VulkanFontEngine}" \
             -DVCE_DEV_BUILD_FUZZ=ON \
             -DVCE_DEV_BUILD_SHADERS=OFF \
             -DVCE_DEV_BUILD_PLATFORM=OFF \

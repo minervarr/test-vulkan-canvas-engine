@@ -7,7 +7,7 @@
 #   cmake --build /tmp/opencode/app-shell-dev
 #   ctest --test-dir /tmp/opencode/app-shell-dev --output-on-failure
 #
-# The engine (src-vulkan-canvas-engine) is the sibling repository; the tests are registered from
+# The engine (src_VkCanvasLbLaw) is the sibling repository; the tests are registered from
 # ../../cmake/AppShellTests.cmake, the same file the top-level CMakeLists.txt uses.
 #
 # The real per-app value comes from app_shell_generate_min_text_size() and the
@@ -29,9 +29,9 @@ include(CTest)
 option(APP_SHELL_DEV_BUILD_FUZZ
     "Build the libFuzzer harness under dev/fuzz (clang only)" OFF)
 
-# The engine checkout: the sibling src-vulkan-canvas-engine (override with -DVK_CANVAS_DIR=...).
-set(VK_CANVAS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../src-vulkan-canvas-engine CACHE PATH
-    "src-vulkan-canvas-engine source root (the directory containing core/)")
+# The engine checkout: the sibling src_VkCanvasLbLaw (override with -DVK_CANVAS_DIR=...).
+set(VK_CANVAS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../src_VkCanvasLbLaw CACHE PATH
+    "src_VkCanvasLbLaw source root (the directory containing core/)")
 get_filename_component(VK_CANVAS_DIR "${VK_CANVAS_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 # app_shell no longer consumes a generated min-text-size header; its test
 # supplies the legibility floor as a value. ui_min_text_size.gen.h.in stays in

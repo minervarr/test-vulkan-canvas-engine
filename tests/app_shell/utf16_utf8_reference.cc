@@ -1,5 +1,5 @@
 // utf16_utf8_reference.cc -- VERBATIM copy of app_shell/utf16_utf8.cc as it was BEFORE the exact-size
-// to_utf8 (src-vulkan-canvas-engine), namespace renamed utf16 -> utf16_ref. The oracle of utf16_math_test:
+// to_utf8 (src_VkCanvasLbLaw), namespace renamed utf16 -> utf16_ref. The oracle of utf16_math_test:
 // the live conversion must return the same bytes and the same cursor offset for every input, valid or not.
 #include <cstddef>
 #include <cstdint>

@@ -1,6 +1,6 @@
 # gpu_resample_test: resampleRGBA (img_decode_kit) on the GPU against the CPU, byte for byte. Optional: needs the sibling
-# src-vulkan-compute-engine (VKC_DIR) and glslc; otherwise nothing is built.
-set(VKC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../src-vulkan-compute-engine" CACHE PATH "vk_compute checkout (optional)")
+# src_VkCompute (VKC_DIR) and glslc; otherwise nothing is built.
+set(VKC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../src_VkCompute" CACHE PATH "vk_compute checkout (optional)")
 get_filename_component(VKC_DIR "${VKC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 find_program(VCE_GLSLC glslc)
 if(EXISTS "${VKC_DIR}/CMakeLists.txt" AND VCE_GLSLC)
