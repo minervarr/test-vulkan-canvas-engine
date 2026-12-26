@@ -31,6 +31,17 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT ANDROID)
     add_executable(utf16_utf8_test ${_as_tests}/utf16_utf8_test.cc ${APP_SHELL_DIR}/utf16_utf8.cc)
     target_include_directories(utf16_utf8_test PRIVATE ${APP_SHELL_DIR})
 
+    # The Lean model (lean/CanvasProofs.lean) against utf16_utf8.cc, and the exact-size to_utf8 against the
+    # version before it (utf16_utf8_reference.cc is a verbatim copy of the old source).
+    add_executable(utf16_math_test ${_as_tests}/utf16_math_test.cc ${APP_SHELL_DIR}/utf16_utf8.cc
+        ${_as_tests}/utf16_utf8_reference.cc)
+    target_include_directories(utf16_math_test PRIVATE ${APP_SHELL_DIR})
+    # not a test: throughput of the optimised to_utf8
+    add_executable(utf16_bench EXCLUDE_FROM_ALL ${_as_tests}/utf16_bench.cc ${APP_SHELL_DIR}/utf16_utf8.cc
+        ${_as_tests}/utf16_utf8_reference.cc)
+    target_include_directories(utf16_bench PRIVATE ${APP_SHELL_DIR})
+    target_compile_options(utf16_bench PRIVATE -O2)
+
     # Header-only: the Android host cannot be compiled into a desktop test,
     # and the highlight rule is the part that has to be asserted anyway.
     add_executable(touch_hover_test ${_as_tests}/touch_hover_test.cc)
@@ -41,7 +52,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT ANDROID)
     target_include_directories(frame_scheduler_test PRIVATE ${APP_SHELL_DIR})
 
     if(BUILD_TESTING)
-        foreach(_test ui_metrics_test ui_orientation_test utf16_utf8_test touch_hover_test
+        foreach(_test ui_metrics_test ui_orientation_test utf16_utf8_test utf16_math_test touch_hover_test
                       frame_scheduler_test)
             add_test(NAME ${_test} COMMAND $<TARGET_FILE:${_test}>)
             set_tests_properties(${_test} PROPERTIES LABELS unit)

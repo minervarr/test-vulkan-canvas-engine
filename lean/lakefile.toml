@@ -1,0 +1,5 @@
+name = "CanvasProofs"
+defaultTargets = ["CanvasProofs"]
+
+[[lean_lib]]
+name = "CanvasProofs"

@@ -189,6 +189,14 @@ if(NOT ANDROID AND CMAKE_BUILD_TYPE STREQUAL "Debug")
     vce_add_pure_test(text_cover_test)
     # Colour conversions/palette and paint/stroke/geometry values: plain asserts.
     vce_add_pure_test(color_test)
+    # Lean model (lean/CanvasProofs.lean) against the colour packing and easing code; float facts measured.
+    vce_add_pure_test(color_math_test base/animated_float.cc)
+    target_include_directories(color_math_test PRIVATE ${VK_CANVAS_DIR}/app_shell)
+    # not a test: fromBgr8/fromRgba8 lookup table against the division it replaced
+    add_executable(color_bench EXCLUDE_FROM_ALL ${VCE_CORE_TESTS_DIR}/color_bench.cc)
+    target_include_directories(color_bench PRIVATE ${VCE_CORE_INCLUDE_DIRS})
+    target_link_libraries(color_bench PRIVATE vce_color)
+    target_compile_options(color_bench PRIVATE -O2)
     vce_add_pure_test(paint_test)
     vce_add_pure_test(layout_test layout/layout.cc)
     vce_add_pure_test(animated_float_test base/animated_float.cc)
