@@ -106,8 +106,40 @@ theorem overlong_accepted : dec2 0xC0 0x80 = 0 := by decide
     three bytes that are not valid UTF-8 (the "WTF-8" form of an unpaired surrogate). -/
 theorem lone_surrogate_encoding : enc3 0xD800 = (0xED, 0xA0, 0x80) := by decide
 
+
+/-! ## GPU resampler: the rounding of the shader (tests/gpu_resample)
+
+  resampleRGBA ends each channel with lround and a clamp to 0..255. The shader cannot call lround; it takes the integer part and
+  adds one when the fraction is at least one half. PROVED (`round_split`): for every non-negative rational q/d this equals
+  floor(q/d + 1/2), the rounding with halves away from zero (negative values are the mirror image, the shader negates after
+  rounding the magnitude). NOT PROVED: that float addition and multiplication of the taps match, which holds because IEEE
+  add and mul are correctly rounded and the shader forbids fma contraction (`precise`); tests/gpu_resample/gpu_resample_test.cc
+  compares the whole function with the CPU, byte for byte, on both GPUs.
+-/
+/-- lround on a non-negative value q/d (d > 0), halves away from zero, is floor(q/d + 1/2) = (2q + d) / (2d). The shader computes it from the
+    integer part and the fraction instead: trunc(x) + (fraction >= 1/2). -/
+theorem round_split (q d : Nat) (hd : 0 < d) :
+    q / d + (if d ≤ 2 * (q % d) then 1 else 0) = (2 * q + d) / (2 * d) := by
+  have h1 := Nat.div_add_mod q d
+  have h2 := Nat.mod_lt q hd
+  generalize q / d = a at h1 ⊢
+  generalize q % d = r at h1 h2 ⊢
+  have hq : q = d * a + r := h1.symm
+  subst hq
+  have e : 2 * (d * a + r) + d = 2 * d * a + (2 * r + d) := by rw [Nat.mul_add]; have : 2 * (d * a) = 2 * d * a := (Nat.mul_assoc 2 d a).symm; omega
+  rw [e, Nat.add_comm (2 * d * a), Nat.add_mul_div_left]
+  · split
+    · rename_i h
+      have : (2 * r + d) / (2 * d) = 1 := by
+        exact Nat.div_eq_of_lt_le (by omega) (by omega)
+      omega
+    · rename_i h
+      have : (2 * r + d) / (2 * d) = 0 := Nat.div_eq_of_lt (by omega)
+      omega
+  · omega
 end CanvasProofs
 
 #print axioms CanvasProofs.rgb_roundtrip
 #print axioms CanvasProofs.ease_symmetric
 #print axioms CanvasProofs.quantize8_exact_model
+#print axioms CanvasProofs.round_split

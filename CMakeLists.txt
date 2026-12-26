@@ -445,6 +445,7 @@ endif()
 # Optional seam test with the independent vk_compute library (ADR 0011). Always
 # configured; a stub that skips (exit 77) unless VKC_DIR names a checkout (default: ../src-vulkan-compute-engine).
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests/vkc_interop vkc_interop)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests/gpu_resample gpu_resample)
 
 # The headless benchmark scene (not a test; see tools/bench/CMakeLists.txt).
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tools/bench bench)

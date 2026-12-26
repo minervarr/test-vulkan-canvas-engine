@@ -1,0 +1,47 @@
+#version 450
+// SPDX-License-Identifier: AGPL-3.0-only
+// resampleRGBA (first_party/img_decode_kit/core/img_decode.cc) on the GPU, both passes in one shader, bit for bit the CPU result:
+// the taps and float weights are the CPU's (buildKernel); every output element adds w * value in tap order with `precise` (no fma
+// contraction), so each IEEE multiply and add rounds as on the CPU; the final lround is done on exact integer parts.
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(std430, binding = 0) readonly buffer Src { uint w[]; } src;      // RGBA8, srcW x srcH
+layout(std430, binding = 1) buffer Tmp { float v[]; } tmp;              // float RGBA, dstW x srcH
+layout(std430, binding = 2) writeonly buffer Dst { uint w[]; } dst;     // RGBA8, dstW x dstH
+layout(std430, binding = 3) readonly buffer Taps { int t[]; } taps;     // (first, n, index) per output; X taps then Y taps
+layout(std430, binding = 4) readonly buffer Wts { float w[]; } wts;
+layout(push_constant) uniform P { int srcW, srcH, dstW, dstH, mode; } pc;
+uint clamp255(float v) {
+    float a = abs(v); float t = trunc(a); float fr = a - t;            // exact for |v| < 2^23
+    int r = int(t) + (fr >= 0.5 ? 1 : 0);                              // lround: halves away from zero
+    if (v < 0.0) r = -r;
+    return uint(clamp(r, 0, 255));
+}
+void main() {
+    int x = int(gl_GlobalInvocationID.x), y = int(gl_GlobalInvocationID.y);
+    if (pc.mode == 0) {                                                 // horizontal: tmp[y][x] for y < srcH, x < dstW
+        if (x >= pc.dstW || y >= pc.srcH) return;
+        int first = taps.t[3 * x], n = taps.t[3 * x + 1], index = taps.t[3 * x + 2];
+        precise float a0 = 0.0, a1 = 0.0, a2 = 0.0, a3 = 0.0;
+        for (int i = 0; i < n; i++) {
+            int sx = clamp(first + i, 0, pc.srcW - 1);
+            precise float w = wts.w[index + i];
+            uint p = src.w[y * pc.srcW + sx];
+            precise float p0 = float(p & 0xFFu), p1 = float((p >> 8) & 0xFFu), p2 = float((p >> 16) & 0xFFu), p3 = float(p >> 24);
+            a0 += w * p0; a1 += w * p1; a2 += w * p2; a3 += w * p3;
+        }
+        int o = (y * pc.dstW + x) * 4;
+        tmp.v[o] = a0; tmp.v[o + 1] = a1; tmp.v[o + 2] = a2; tmp.v[o + 3] = a3;
+    } else {                                                            // vertical: dst[y][x] for y < dstH, x < dstW
+        if (x >= pc.dstW || y >= pc.dstH) return;
+        int tb = 3 * pc.dstW + 3 * y;
+        int first = taps.t[tb], n = taps.t[tb + 1], index = taps.t[tb + 2];
+        precise float a0 = 0.0, a1 = 0.0, a2 = 0.0, a3 = 0.0;
+        for (int i = 0; i < n; i++) {
+            int sy = clamp(first + i, 0, pc.srcH - 1);
+            precise float w = wts.w[index + i];
+            int o = (sy * pc.dstW + x) * 4;
+            a0 += w * tmp.v[o]; a1 += w * tmp.v[o + 1]; a2 += w * tmp.v[o + 2]; a3 += w * tmp.v[o + 3];
+        }
+        dst.w[y * pc.dstW + x] = clamp255(a0) | (clamp255(a1) << 8) | (clamp255(a2) << 16) | (clamp255(a3) << 24);
+    }
+}
